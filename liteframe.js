@@ -1,7 +1,7 @@
 
 const LiteFrame = (() => {
 
-  // Reactive state system
+  // Reactive system
   function reactive(obj, callback) {
     return new Proxy(obj, {
       set(target, key, value) {
@@ -12,33 +12,37 @@ const LiteFrame = (() => {
     });
   }
 
-  // Simple IndexedDB wrapper
+  // Load HTML template from file
+  async function loadTemplate(path) {
+    const res = await fetch(path);
+    return await res.text();
+  }
+
+  // IndexedDB store
   const store = {
     db: null,
 
     async init() {
       return new Promise((resolve, reject) => {
-        const request = indexedDB.open("LiteFrameDB", 1);
+        const req = indexedDB.open("LiteFrameDB", 1);
 
-        request.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          db.createObjectStore("storage");
+        req.onupgradeneeded = e => {
+          e.target.result.createObjectStore("storage");
         };
 
-        request.onsuccess = (e) => {
+        req.onsuccess = e => {
           this.db = e.target.result;
           resolve();
         };
 
-        request.onerror = reject;
+        req.onerror = reject;
       });
     },
 
     async save(key, value) {
       return new Promise((resolve, reject) => {
         const tx = this.db.transaction("storage", "readwrite");
-        const store = tx.objectStore("storage");
-        store.put(value, key);
+        tx.objectStore("storage").put(value, key);
         tx.oncomplete = resolve;
         tx.onerror = reject;
       });
@@ -47,22 +51,26 @@ const LiteFrame = (() => {
     async load(key) {
       return new Promise((resolve, reject) => {
         const tx = this.db.transaction("storage", "readonly");
-        const store = tx.objectStore("storage");
-        const req = store.get(key);
+        const req = tx.objectStore("storage").get(key);
         req.onsuccess = () => resolve(req.result);
         req.onerror = reject;
       });
     }
   };
 
-  // App creator
-  function createApp(options) {
+  // App creator (file-based UI support)
+  async function createApp(options) {
     const el = document.querySelector(options.el);
+    const templateHTML = await loadTemplate(options.templateUrl);
 
     const state = reactive(options.state || {}, render);
 
+    function interpolate(html) {
+      return html.replace(/{{\s*(\w+)\s*}}/g, (_, key) => state[key] ?? "");
+    }
+
     function render() {
-      el.innerHTML = options.template(state);
+      el.innerHTML = interpolate(templateHTML);
       bindEvents();
     }
 

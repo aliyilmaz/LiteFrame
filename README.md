@@ -1,24 +1,35 @@
+# LiteFrame
 
-# LiteFrame.js
-
-A mini JavaScript framework demo project that doesn't require Node.js and runs entirely in the browser.
+A mini framework that supports file-based interface development and doesn't require Node.js.
 
 ## Features
 
-- Reactive state system
-- Component-based rendering
-- Event binding
+- HTML interface files (components folder)
+- Reactive state
 - IndexedDB storage
-- No build steps required
+- Template loading via Fetch
 
 ## Usage
 
-1. Extract the ZIP file to a folder
-2. Open the index.html file in your browser
-3. The framework will run 🎉
+⚠️ Due to browser security, a simple local server may be required for fetch in some browsers.
 
-## Files
+Recommendation:
 
-- liteframe.js → framework core
-- app.js → sample application
-- index.html → demo interface
+If you have Python:
+
+python -m http.server
+
+Then:
+
+http://localhost:8000
+
+open the address.
+
+## Structure
+
+/components
+counter.html
+
+liteframe.js
+app.js
+index.html
